@@ -4,7 +4,7 @@
 
 [`ttlock_flutter`](https://github.com/ttlock/ttlock_flutter_plus) 联邦插件的 **iOS 平台实现**。宿主 App 通常只依赖 **`ttlock_flutter`**，由它在 iOS 上选用本包。当你维护 iOS 子模块、自定义 CocoaPods，或排查原生 SDK 链接问题时，请以本文为准。
 
-> 当前包版本：**0.0.3**（以 `pubspec.yaml` 为准）。  
+> 当前包版本：**1.0.0**（以 `pubspec.yaml` 为准）。MIT 许可证。  
 > 本分支（**`premise`**）依赖 **本地化（On-Premise）** CocoaPod **`TTLockOnPremise`**。
 
 ## 在技术栈中的位置
