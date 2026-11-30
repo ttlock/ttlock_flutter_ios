@@ -4,7 +4,7 @@
 #
 Pod::Spec.new do |s|
   s.name             = 'ttlock_flutter_ios'
-  s.version          = '0.0.1'
+  s.version          = '1.0.0'
   s.summary          = 'iOS implementation for ttlock_flutter.'
   s.description      = <<-DESC
 iOS implementation for ttlock_flutter.

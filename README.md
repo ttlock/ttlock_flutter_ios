@@ -4,7 +4,7 @@
 
 iOS platform implementation of the [`ttlock_flutter`](https://github.com/ttlock/ttlock_flutter_plus) federated plugin. Host apps normally depend on **`ttlock_flutter`**, which selects this package on iOS. Use this README when you maintain the iOS submodule, customize CocoaPods, or debug native SDK linkage.
 
-> Current package version: **0.0.3** (see `pubspec.yaml`).  
+> Current package version: **1.0.0** (see `pubspec.yaml`). MIT License.  
 > This branch (**`main`**) depends on the **online / cloud** CocoaPod **`TTLock`**.
 
 ## Role in the stack
