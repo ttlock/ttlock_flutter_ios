@@ -1199,6 +1199,77 @@ final class LockHostApiImpl: NSObject, TTLockHostApi {
     }
   }
 
+  func configWifiPowerSavingTimes(
+    weekDays: [Int64], startTime: Int64, endTime: Int64, lockData: String,
+    completion: @escaping (Result<Void, Error>) -> Void
+  ) {
+    guard !weekDays.isEmpty else {
+      completion(
+        .failure(
+          makeLockApiError(
+            operation: "configWifiPowerSavingTimes",
+            error: TTLockError.invalidParameter,
+            message: "weekDays is empty")))
+      return
+    }
+    let days = weekDays.map { NSNumber(value: $0) }
+    TTLock.configWifiPowerSavingTime(
+      withWeekDays: days,
+      startDate: Int32(truncatingIfNeeded: startTime),
+      endDate: Int32(truncatingIfNeeded: endTime),
+      lockData: lockData
+    ) {
+      completion(.success(()))
+    } failure: { errorCode, errorMsg in
+      completion(
+        .failure(
+          makeLockApiError(
+            operation: "configWifiPowerSavingTimes", error: errorCode, message: errorMsg)))
+    }
+  }
+
+  func getWifiPowerSavingTimes(
+    lockData: String,
+    completion: @escaping (Result<[TTWifiPowerSavingTimeModel], Error>) -> Void
+  ) {
+    TTLock.getWifiPowerSavingTime(withLockData: lockData) { timesJson in
+      do {
+        completion(
+          .success(
+            try parseJsonArrayString(timesJson).map { item in
+              TTWifiPowerSavingTimeModel(
+                weekDay: try mapInt64Value(
+                  item, "weekOrDay", operation: "getWifiPowerSavingTimes"),
+                startTime: try mapInt64Value(
+                  item, "startDate", operation: "getWifiPowerSavingTimes"),
+                endTime: try mapInt64Value(
+                  item, "endDate", operation: "getWifiPowerSavingTimes")
+              )
+            }))
+      } catch {
+        completion(.failure(error))
+      }
+    } failure: { errorCode, errorMsg in
+      completion(
+        .failure(
+          makeLockApiError(
+            operation: "getWifiPowerSavingTimes", error: errorCode, message: errorMsg)))
+    }
+  }
+
+  func clearWifiPowerSavingTimes(
+    lockData: String, completion: @escaping (Result<Void, Error>) -> Void
+  ) {
+    TTLock.clearWifiPowerSavingTime(withLockData: lockData) {
+      completion(.success(()))
+    } failure: { errorCode, errorMsg in
+      completion(
+        .failure(
+          makeLockApiError(
+            operation: "clearWifiPowerSavingTimes", error: errorCode, message: errorMsg)))
+    }
+  }
+
   func setSoundVolume(
     type: TTSoundVolumeType, lockData: String, completion: @escaping (Result<Void, Error>) -> Void
   ) {

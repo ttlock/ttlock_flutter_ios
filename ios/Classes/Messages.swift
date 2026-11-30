@@ -472,13 +472,13 @@ enum TTLiftWorkActivateType: Int {
   case specificFloors = 1
 }
 
-/// 省电模式工作类型。
+/// 取电开关工作类型。
 enum TTPowerSaverWorkType: Int {
-  /// 全部卡。
+  /// 任意卡取电。
   case allCards = 0
-  /// 酒店卡。
+  /// 本酒店卡取电。
   case hotelCard = 1
-  /// 房卡。
+  /// 房卡取电。
   case roomCard = 2
 }
 
@@ -830,7 +830,7 @@ enum TTLockFunction: Int {
   case linkLock = 85
   /// id: 95 — 清空密码与动态密码设置。
   case clearPasscodeAndDynamicPasscodeSetting = 86
-  /// id: 96 — 省电模式支持 WiFi。
+  /// id: 96 — 取电开关支持 WiFi。
   case powerSaverSupportWifi = 87
   /// id: 97 — 蓝牙广播设置。
   case bluetoothAdvertisingSetting = 88
@@ -1028,7 +1028,7 @@ enum TTPalmVeinErrorCode: Int {
   case palmBack = 8
 }
 
-/// 升级进度状态。按名称映射，禁止用 iOS `UpgradeOpration` raw 值当下标。
+/// 升级进度状态。
 enum TTUpgradeStatus: Int {
   /// 准备中。
   case preparing = 0
@@ -1038,7 +1038,7 @@ enum TTUpgradeStatus: Int {
   case recovering = 2
 }
 
-/// 升级流阶段。`success` 对应完成，不是 [TTUpgradeStatus]。
+/// 升级流阶段。
 enum TTUpgradePhase: Int {
   /// 进度更新，见 [TTUpgradeEvent.status] / [TTUpgradeEvent.progress]。
   case progress = 0
@@ -1054,9 +1054,9 @@ enum TTDfuType: Int {
   case bluetooth = 1
 }
 
-/// 升级错误码。`success` 仅为占位，对齐旧 ordinal，业务失败不用。
+/// 升级错误码。
 enum TTLockUpgradeError: Int {
-  /// 占位成功，业务失败不用。
+  /// 成功，仅用于占位。
   case success = 0
   /// 外设蓝牙关闭。
   case peripheralPoweredOff = 1
@@ -1691,6 +1691,52 @@ struct TTWifiInfoModel: Hashable {
     hasher.combine("TTWifiInfoModel")
     deepHashMessages(value: wifiMac, hasher: &hasher)
     deepHashMessages(value: wifiRssi, hasher: &hasher)
+  }
+}
+
+/// WiFi 省电时间段。
+///
+/// [weekDay] 1=周一 … 7=周日。
+/// [startTime]、[endTime] 自 0 点起的分钟数；全天用 0,0。
+///
+/// Generated class from Pigeon that represents data sent in messages.
+struct TTWifiPowerSavingTimeModel: Hashable {
+  var weekDay: Int64
+  var startTime: Int64
+  var endTime: Int64
+
+
+  // swift-format-ignore: AlwaysUseLowerCamelCase
+  static func fromList(_ pigeonVar_list: [Any?]) -> TTWifiPowerSavingTimeModel? {
+    let weekDay = pigeonVar_list[0] as! Int64
+    let startTime = pigeonVar_list[1] as! Int64
+    let endTime = pigeonVar_list[2] as! Int64
+
+    return TTWifiPowerSavingTimeModel(
+      weekDay: weekDay,
+      startTime: startTime,
+      endTime: endTime
+    )
+  }
+  func toList() -> [Any?] {
+    return [
+      weekDay,
+      startTime,
+      endTime,
+    ]
+  }
+  static func == (lhs: TTWifiPowerSavingTimeModel, rhs: TTWifiPowerSavingTimeModel) -> Bool {
+    if Swift.type(of: lhs) != Swift.type(of: rhs) {
+      return false
+    }
+    return deepEqualsMessages(lhs.weekDay, rhs.weekDay) && deepEqualsMessages(lhs.startTime, rhs.startTime) && deepEqualsMessages(lhs.endTime, rhs.endTime)
+  }
+
+  func hash(into hasher: inout Hasher) {
+    hasher.combine("TTWifiPowerSavingTimeModel")
+    deepHashMessages(value: weekDay, hasher: &hasher)
+    deepHashMessages(value: startTime, hasher: &hasher)
+    deepHashMessages(value: endTime, hasher: &hasher)
   }
 }
 
@@ -3444,7 +3490,7 @@ struct TTUpgradeLockParam: Hashable {
   var lockData: String
   /// 锁蓝牙 MAC 地址。
   ///
-  /// Android 网络 DFU 与成功后刷新 `lockData` 需要；iOS / OHOS 原生网络 DFU 不使用。
+  /// Android 网络 DFU 与成功后刷新 `lockData` 需要。
   var lockMac: String
 
 
@@ -3496,7 +3542,7 @@ struct TTUpgradeLockParam: Hashable {
 struct TTUpgradeLockByPackageParam: Hashable {
   /// 锁蓝牙 MAC 地址。
   ///
-  /// Android 成功后刷新 `lockData` 需要；iOS / OHOS 包升级入口不使用。
+  /// Android 成功后刷新 `lockData` 需要。
   var lockMac: String
   /// 锁凭证。
   var lockData: String
@@ -4246,88 +4292,90 @@ private class MessagesPigeonCodecReader: FlutterStandardReader {
     case 180:
       return TTWifiInfoModel.fromList(self.readValue() as! [Any?])
     case 181:
-      return CameraLockWifiResult.fromList(self.readValue() as! [Any?])
+      return TTWifiPowerSavingTimeModel.fromList(self.readValue() as! [Any?])
     case 182:
-      return TTLockSystemModel.fromList(self.readValue() as! [Any?])
+      return CameraLockWifiResult.fromList(self.readValue() as! [Any?])
     case 183:
-      return AccessoryElectricQuantityResult.fromList(self.readValue() as! [Any?])
+      return TTLockSystemModel.fromList(self.readValue() as! [Any?])
     case 184:
-      return TTPassageModeModel.fromList(self.readValue() as! [Any?])
+      return AccessoryElectricQuantityResult.fromList(self.readValue() as! [Any?])
     case 185:
-      return TTLockScanModel.fromList(self.readValue() as! [Any?])
+      return TTPassageModeModel.fromList(self.readValue() as! [Any?])
     case 186:
-      return TTPasscodeModel.fromList(self.readValue() as! [Any?])
+      return TTLockScanModel.fromList(self.readValue() as! [Any?])
     case 187:
-      return TTICCardModel.fromList(self.readValue() as! [Any?])
+      return TTPasscodeModel.fromList(self.readValue() as! [Any?])
     case 188:
-      return TTFingerprintModel.fromList(self.readValue() as! [Any?])
+      return TTICCardModel.fromList(self.readValue() as! [Any?])
     case 189:
-      return TTPalmVeinModel.fromList(self.readValue() as! [Any?])
+      return TTFingerprintModel.fromList(self.readValue() as! [Any?])
     case 190:
-      return TTQrCodeModel.fromList(self.readValue() as! [Any?])
+      return TTPalmVeinModel.fromList(self.readValue() as! [Any?])
     case 191:
-      return TTGatewayScanModel.fromList(self.readValue() as! [Any?])
+      return TTQrCodeModel.fromList(self.readValue() as! [Any?])
     case 192:
-      return GatewayDeviceInfo.fromList(self.readValue() as! [Any?])
+      return TTGatewayScanModel.fromList(self.readValue() as! [Any?])
     case 193:
-      return TTRemoteAccessoryScanModel.fromList(self.readValue() as! [Any?])
+      return GatewayDeviceInfo.fromList(self.readValue() as! [Any?])
     case 194:
-      return TTStandaloneDoorSensorInitParams.fromList(self.readValue() as! [Any?])
+      return TTRemoteAccessoryScanModel.fromList(self.readValue() as! [Any?])
     case 195:
-      return TTStandaloneDoorSensorScanModel.fromList(self.readValue() as! [Any?])
+      return TTStandaloneDoorSensorInitParams.fromList(self.readValue() as! [Any?])
     case 196:
-      return TTStandaloneDoorSensorInfo.fromList(self.readValue() as! [Any?])
+      return TTStandaloneDoorSensorScanModel.fromList(self.readValue() as! [Any?])
     case 197:
-      return TTMeterScanModel.fromList(self.readValue() as! [Any?])
+      return TTStandaloneDoorSensorInfo.fromList(self.readValue() as! [Any?])
     case 198:
-      return TTWaterMeterInitResult.fromList(self.readValue() as! [Any?])
+      return TTMeterScanModel.fromList(self.readValue() as! [Any?])
     case 199:
-      return TTElectricMeterInitResult.fromList(self.readValue() as! [Any?])
+      return TTWaterMeterInitResult.fromList(self.readValue() as! [Any?])
     case 200:
-      return TTWifiScanResult.fromList(self.readValue() as! [Any?])
+      return TTElectricMeterInitResult.fromList(self.readValue() as! [Any?])
     case 201:
-      return TTWifiScanEntry.fromList(self.readValue() as! [Any?])
+      return TTWifiScanResult.fromList(self.readValue() as! [Any?])
     case 202:
-      return RemoteKeypadInitResult.fromList(self.readValue() as! [Any?])
+      return TTWifiScanEntry.fromList(self.readValue() as! [Any?])
     case 203:
-      return MultifunctionalKeypadInitResult.fromList(self.readValue() as! [Any?])
+      return RemoteKeypadInitResult.fromList(self.readValue() as! [Any?])
     case 204:
-      return WaterMeterDeviceInfo.fromList(self.readValue() as! [Any?])
+      return MultifunctionalKeypadInitResult.fromList(self.readValue() as! [Any?])
     case 205:
-      return ElectricMeterDeviceInfo.fromList(self.readValue() as! [Any?])
+      return WaterMeterDeviceInfo.fromList(self.readValue() as! [Any?])
     case 206:
-      return TTWaterMeterInitParam.fromList(self.readValue() as! [Any?])
+      return ElectricMeterDeviceInfo.fromList(self.readValue() as! [Any?])
     case 207:
-      return TTElectricMeterInitParam.fromList(self.readValue() as! [Any?])
+      return TTWaterMeterInitParam.fromList(self.readValue() as! [Any?])
     case 208:
-      return AddCardEvent.fromList(self.readValue() as! [Any?])
+      return TTElectricMeterInitParam.fromList(self.readValue() as! [Any?])
     case 209:
-      return AddFingerprintEvent.fromList(self.readValue() as! [Any?])
+      return AddCardEvent.fromList(self.readValue() as! [Any?])
     case 210:
-      return AddFaceEvent.fromList(self.readValue() as! [Any?])
+      return AddFingerprintEvent.fromList(self.readValue() as! [Any?])
     case 211:
-      return AddPalmVeinEvent.fromList(self.readValue() as! [Any?])
+      return AddFaceEvent.fromList(self.readValue() as! [Any?])
     case 212:
-      return TTUpgradeEvent.fromList(self.readValue() as! [Any?])
+      return AddPalmVeinEvent.fromList(self.readValue() as! [Any?])
     case 213:
-      return TTUpgradeLockParam.fromList(self.readValue() as! [Any?])
+      return TTUpgradeEvent.fromList(self.readValue() as! [Any?])
     case 214:
-      return TTUpgradeLockByPackageParam.fromList(self.readValue() as! [Any?])
+      return TTUpgradeLockParam.fromList(self.readValue() as! [Any?])
     case 215:
-      return TTUpgradeGatewayParam.fromList(self.readValue() as! [Any?])
+      return TTUpgradeLockByPackageParam.fromList(self.readValue() as! [Any?])
     case 216:
-      return TTUpgradeGatewayByPackageParam.fromList(self.readValue() as! [Any?])
+      return TTUpgradeGatewayParam.fromList(self.readValue() as! [Any?])
     case 217:
-      return TTUpgradeWaterMeterParam.fromList(self.readValue() as! [Any?])
+      return TTUpgradeGatewayByPackageParam.fromList(self.readValue() as! [Any?])
     case 218:
-      return TTUpgradeWaterMeterByPackageParam.fromList(self.readValue() as! [Any?])
+      return TTUpgradeWaterMeterParam.fromList(self.readValue() as! [Any?])
     case 219:
-      return TTUpgradeElectricMeterParam.fromList(self.readValue() as! [Any?])
+      return TTUpgradeWaterMeterByPackageParam.fromList(self.readValue() as! [Any?])
     case 220:
-      return TTUpgradeElectricMeterByPackageParam.fromList(self.readValue() as! [Any?])
+      return TTUpgradeElectricMeterParam.fromList(self.readValue() as! [Any?])
     case 221:
-      return TTUpgradeKeypadParam.fromList(self.readValue() as! [Any?])
+      return TTUpgradeElectricMeterByPackageParam.fromList(self.readValue() as! [Any?])
     case 222:
+      return TTUpgradeKeypadParam.fromList(self.readValue() as! [Any?])
+    case 223:
       return TTUpgradeKeypadByPackageParam.fromList(self.readValue() as! [Any?])
     default:
       return super.readValue(ofType: type)
@@ -4493,131 +4541,134 @@ private class MessagesPigeonCodecWriter: FlutterStandardWriter {
     } else if let value = value as? TTWifiInfoModel {
       super.writeByte(180)
       super.writeValue(value.toList())
-    } else if let value = value as? CameraLockWifiResult {
+    } else if let value = value as? TTWifiPowerSavingTimeModel {
       super.writeByte(181)
       super.writeValue(value.toList())
-    } else if let value = value as? TTLockSystemModel {
+    } else if let value = value as? CameraLockWifiResult {
       super.writeByte(182)
       super.writeValue(value.toList())
-    } else if let value = value as? AccessoryElectricQuantityResult {
+    } else if let value = value as? TTLockSystemModel {
       super.writeByte(183)
       super.writeValue(value.toList())
-    } else if let value = value as? TTPassageModeModel {
+    } else if let value = value as? AccessoryElectricQuantityResult {
       super.writeByte(184)
       super.writeValue(value.toList())
-    } else if let value = value as? TTLockScanModel {
+    } else if let value = value as? TTPassageModeModel {
       super.writeByte(185)
       super.writeValue(value.toList())
-    } else if let value = value as? TTPasscodeModel {
+    } else if let value = value as? TTLockScanModel {
       super.writeByte(186)
       super.writeValue(value.toList())
-    } else if let value = value as? TTICCardModel {
+    } else if let value = value as? TTPasscodeModel {
       super.writeByte(187)
       super.writeValue(value.toList())
-    } else if let value = value as? TTFingerprintModel {
+    } else if let value = value as? TTICCardModel {
       super.writeByte(188)
       super.writeValue(value.toList())
-    } else if let value = value as? TTPalmVeinModel {
+    } else if let value = value as? TTFingerprintModel {
       super.writeByte(189)
       super.writeValue(value.toList())
-    } else if let value = value as? TTQrCodeModel {
+    } else if let value = value as? TTPalmVeinModel {
       super.writeByte(190)
       super.writeValue(value.toList())
-    } else if let value = value as? TTGatewayScanModel {
+    } else if let value = value as? TTQrCodeModel {
       super.writeByte(191)
       super.writeValue(value.toList())
-    } else if let value = value as? GatewayDeviceInfo {
+    } else if let value = value as? TTGatewayScanModel {
       super.writeByte(192)
       super.writeValue(value.toList())
-    } else if let value = value as? TTRemoteAccessoryScanModel {
+    } else if let value = value as? GatewayDeviceInfo {
       super.writeByte(193)
       super.writeValue(value.toList())
-    } else if let value = value as? TTStandaloneDoorSensorInitParams {
+    } else if let value = value as? TTRemoteAccessoryScanModel {
       super.writeByte(194)
       super.writeValue(value.toList())
-    } else if let value = value as? TTStandaloneDoorSensorScanModel {
+    } else if let value = value as? TTStandaloneDoorSensorInitParams {
       super.writeByte(195)
       super.writeValue(value.toList())
-    } else if let value = value as? TTStandaloneDoorSensorInfo {
+    } else if let value = value as? TTStandaloneDoorSensorScanModel {
       super.writeByte(196)
       super.writeValue(value.toList())
-    } else if let value = value as? TTMeterScanModel {
+    } else if let value = value as? TTStandaloneDoorSensorInfo {
       super.writeByte(197)
       super.writeValue(value.toList())
-    } else if let value = value as? TTWaterMeterInitResult {
+    } else if let value = value as? TTMeterScanModel {
       super.writeByte(198)
       super.writeValue(value.toList())
-    } else if let value = value as? TTElectricMeterInitResult {
+    } else if let value = value as? TTWaterMeterInitResult {
       super.writeByte(199)
       super.writeValue(value.toList())
-    } else if let value = value as? TTWifiScanResult {
+    } else if let value = value as? TTElectricMeterInitResult {
       super.writeByte(200)
       super.writeValue(value.toList())
-    } else if let value = value as? TTWifiScanEntry {
+    } else if let value = value as? TTWifiScanResult {
       super.writeByte(201)
       super.writeValue(value.toList())
-    } else if let value = value as? RemoteKeypadInitResult {
+    } else if let value = value as? TTWifiScanEntry {
       super.writeByte(202)
       super.writeValue(value.toList())
-    } else if let value = value as? MultifunctionalKeypadInitResult {
+    } else if let value = value as? RemoteKeypadInitResult {
       super.writeByte(203)
       super.writeValue(value.toList())
-    } else if let value = value as? WaterMeterDeviceInfo {
+    } else if let value = value as? MultifunctionalKeypadInitResult {
       super.writeByte(204)
       super.writeValue(value.toList())
-    } else if let value = value as? ElectricMeterDeviceInfo {
+    } else if let value = value as? WaterMeterDeviceInfo {
       super.writeByte(205)
       super.writeValue(value.toList())
-    } else if let value = value as? TTWaterMeterInitParam {
+    } else if let value = value as? ElectricMeterDeviceInfo {
       super.writeByte(206)
       super.writeValue(value.toList())
-    } else if let value = value as? TTElectricMeterInitParam {
+    } else if let value = value as? TTWaterMeterInitParam {
       super.writeByte(207)
       super.writeValue(value.toList())
-    } else if let value = value as? AddCardEvent {
+    } else if let value = value as? TTElectricMeterInitParam {
       super.writeByte(208)
       super.writeValue(value.toList())
-    } else if let value = value as? AddFingerprintEvent {
+    } else if let value = value as? AddCardEvent {
       super.writeByte(209)
       super.writeValue(value.toList())
-    } else if let value = value as? AddFaceEvent {
+    } else if let value = value as? AddFingerprintEvent {
       super.writeByte(210)
       super.writeValue(value.toList())
-    } else if let value = value as? AddPalmVeinEvent {
+    } else if let value = value as? AddFaceEvent {
       super.writeByte(211)
       super.writeValue(value.toList())
-    } else if let value = value as? TTUpgradeEvent {
+    } else if let value = value as? AddPalmVeinEvent {
       super.writeByte(212)
       super.writeValue(value.toList())
-    } else if let value = value as? TTUpgradeLockParam {
+    } else if let value = value as? TTUpgradeEvent {
       super.writeByte(213)
       super.writeValue(value.toList())
-    } else if let value = value as? TTUpgradeLockByPackageParam {
+    } else if let value = value as? TTUpgradeLockParam {
       super.writeByte(214)
       super.writeValue(value.toList())
-    } else if let value = value as? TTUpgradeGatewayParam {
+    } else if let value = value as? TTUpgradeLockByPackageParam {
       super.writeByte(215)
       super.writeValue(value.toList())
-    } else if let value = value as? TTUpgradeGatewayByPackageParam {
+    } else if let value = value as? TTUpgradeGatewayParam {
       super.writeByte(216)
       super.writeValue(value.toList())
-    } else if let value = value as? TTUpgradeWaterMeterParam {
+    } else if let value = value as? TTUpgradeGatewayByPackageParam {
       super.writeByte(217)
       super.writeValue(value.toList())
-    } else if let value = value as? TTUpgradeWaterMeterByPackageParam {
+    } else if let value = value as? TTUpgradeWaterMeterParam {
       super.writeByte(218)
       super.writeValue(value.toList())
-    } else if let value = value as? TTUpgradeElectricMeterParam {
+    } else if let value = value as? TTUpgradeWaterMeterByPackageParam {
       super.writeByte(219)
       super.writeValue(value.toList())
-    } else if let value = value as? TTUpgradeElectricMeterByPackageParam {
+    } else if let value = value as? TTUpgradeElectricMeterParam {
       super.writeByte(220)
       super.writeValue(value.toList())
-    } else if let value = value as? TTUpgradeKeypadParam {
+    } else if let value = value as? TTUpgradeElectricMeterByPackageParam {
       super.writeByte(221)
       super.writeValue(value.toList())
-    } else if let value = value as? TTUpgradeKeypadByPackageParam {
+    } else if let value = value as? TTUpgradeKeypadParam {
       super.writeByte(222)
+      super.writeValue(value.toList())
+    } else if let value = value as? TTUpgradeKeypadByPackageParam {
+      super.writeByte(223)
       super.writeValue(value.toList())
     } else {
       super.writeValue(value)
@@ -5052,12 +5103,12 @@ protocol TTLockHostApi {
   /// [type] 电梯工作模式类型。
   /// [lockData] 锁凭证。
   func setLiftWorkMode(type: TTLiftWorkActivateType, lockData: String, completion: @escaping (Result<Void, Error>) -> Void)
-  /// 设置省电工作模式。
+  /// 设置取电开关工作模式。
   ///
-  /// [type] 省电工作模式类型。
+  /// [type] 取电开关工作模式类型。
   /// [lockData] 锁凭证。
   func setPowerSaverWorkMode(type: TTPowerSaverWorkType, lockData: String, completion: @escaping (Result<Void, Error>) -> Void)
-  /// 设置省电可控锁。
+  /// 设置取电开关可控锁。
   ///
   /// [lockMac] 可控锁 MAC 地址。
   /// [lockData] 锁凭证。
@@ -5112,6 +5163,28 @@ protocol TTLockHostApi {
   /// [wifiPassword] WiFi 密码。
   /// [lockData] 锁凭证。
   func configCameraLockWifi(wifiName: String, wifiPassword: String, lockData: String, completion: @escaping (Result<CameraLockWifiResult, Error>) -> Void)
+  /// 配置 WiFi 省电时间段。
+  ///
+  /// 需要能力位 [TTLockFunction.wifiPowerSavingTime]（特征值 83）。
+  /// 设置成功后业务侧视为省电开启；关闭仍用 [setLockConfig] + [TTLockConfig.wifiLockPowerSavingMode]。
+  ///
+  /// [weekDays] 星期列表，1=周一 … 7=周日。
+  /// [startTime]、[endTime] 自 0 点起的分钟数；全天用 0,0。
+  /// [lockData] 锁凭证。
+  func configWifiPowerSavingTimes(weekDays: [Int64], startTime: Int64, endTime: Int64, lockData: String, completion: @escaping (Result<Void, Error>) -> Void)
+  /// 获取 WiFi 省电时间段列表。
+  ///
+  /// 需要能力位 [TTLockFunction.wifiPowerSavingTime]（特征值 83）。
+  ///
+  /// [lockData] 锁凭证。
+  func getWifiPowerSavingTimes(lockData: String, completion: @escaping (Result<[TTWifiPowerSavingTimeModel], Error>) -> Void)
+  /// 清除全部 WiFi 省电时间段。
+  ///
+  /// 需要能力位 [TTLockFunction.wifiPowerSavingTime]（特征值 83）。
+  /// 不会自动关闭省电开关；关闭仍用 [setLockConfig] + [TTLockConfig.wifiLockPowerSavingMode]。
+  ///
+  /// [lockData] 锁凭证。
+  func clearWifiPowerSavingTimes(lockData: String, completion: @escaping (Result<Void, Error>) -> Void)
   /// 设置音量。
   ///
   /// [type] 音量类型。
@@ -6876,9 +6949,9 @@ class TTLockHostApiSetup {
     } else {
       setLiftWorkModeChannel.setMessageHandler(nil)
     }
-    /// 设置省电工作模式。
+    /// 设置取电开关工作模式。
     ///
-    /// [type] 省电工作模式类型。
+    /// [type] 取电开关工作模式类型。
     /// [lockData] 锁凭证。
     let setPowerSaverWorkModeChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.ttlock_flutter.TTLockHostApi.setPowerSaverWorkMode\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {
@@ -6898,7 +6971,7 @@ class TTLockHostApiSetup {
     } else {
       setPowerSaverWorkModeChannel.setMessageHandler(nil)
     }
-    /// 设置省电可控锁。
+    /// 设置取电开关可控锁。
     ///
     /// [lockMac] 可控锁 MAC 地址。
     /// [lockData] 锁凭证。
@@ -7127,6 +7200,79 @@ class TTLockHostApiSetup {
       }
     } else {
       configCameraLockWifiChannel.setMessageHandler(nil)
+    }
+    /// 配置 WiFi 省电时间段。
+    ///
+    /// 需要能力位 [TTLockFunction.wifiPowerSavingTime]（特征值 83）。
+    /// 设置成功后业务侧视为省电开启；关闭仍用 [setLockConfig] + [TTLockConfig.wifiLockPowerSavingMode]。
+    ///
+    /// [weekDays] 星期列表，1=周一 … 7=周日。
+    /// [startTime]、[endTime] 自 0 点起的分钟数；全天用 0,0。
+    /// [lockData] 锁凭证。
+    let configWifiPowerSavingTimesChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.ttlock_flutter.TTLockHostApi.configWifiPowerSavingTimes\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      configWifiPowerSavingTimesChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let weekDaysArg = args[0] as! [Int64]
+        let startTimeArg = args[1] as! Int64
+        let endTimeArg = args[2] as! Int64
+        let lockDataArg = args[3] as! String
+        api.configWifiPowerSavingTimes(weekDays: weekDaysArg, startTime: startTimeArg, endTime: endTimeArg, lockData: lockDataArg) { result in
+          switch result {
+          case .success:
+            reply(wrapResult(nil))
+          case .failure(let error):
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      configWifiPowerSavingTimesChannel.setMessageHandler(nil)
+    }
+    /// 获取 WiFi 省电时间段列表。
+    ///
+    /// 需要能力位 [TTLockFunction.wifiPowerSavingTime]（特征值 83）。
+    ///
+    /// [lockData] 锁凭证。
+    let getWifiPowerSavingTimesChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.ttlock_flutter.TTLockHostApi.getWifiPowerSavingTimes\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      getWifiPowerSavingTimesChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let lockDataArg = args[0] as! String
+        api.getWifiPowerSavingTimes(lockData: lockDataArg) { result in
+          switch result {
+          case .success(let res):
+            reply(wrapResult(res))
+          case .failure(let error):
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      getWifiPowerSavingTimesChannel.setMessageHandler(nil)
+    }
+    /// 清除全部 WiFi 省电时间段。
+    ///
+    /// 需要能力位 [TTLockFunction.wifiPowerSavingTime]（特征值 83）。
+    /// 不会自动关闭省电开关；关闭仍用 [setLockConfig] + [TTLockConfig.wifiLockPowerSavingMode]。
+    ///
+    /// [lockData] 锁凭证。
+    let clearWifiPowerSavingTimesChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.ttlock_flutter.TTLockHostApi.clearWifiPowerSavingTimes\(channelSuffix)", binaryMessenger: binaryMessenger, codec: codec)
+    if let api = api {
+      clearWifiPowerSavingTimesChannel.setMessageHandler { message, reply in
+        let args = message as! [Any?]
+        let lockDataArg = args[0] as! String
+        api.clearWifiPowerSavingTimes(lockData: lockDataArg) { result in
+          switch result {
+          case .success:
+            reply(wrapResult(nil))
+          case .failure(let error):
+            reply(wrapError(error))
+          }
+        }
+      }
+    } else {
+      clearWifiPowerSavingTimesChannel.setMessageHandler(nil)
     }
     /// 设置音量。
     ///
